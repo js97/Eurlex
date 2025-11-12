@@ -1,0 +1,6 @@
+.venv*
+**.env
+!*.env.example
+**cache/
+**__pycache__/
+**downloaded/
