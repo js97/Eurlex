@@ -9,7 +9,7 @@ def download_from_urls(year: int, parse_source: Literal["eurlex_perma_url", "tex
         
     text_urls_list = extract_urls_from_year(year, parse_source=parse_source)
     for document_id, text_url in tqdm(text_urls_list):
-        file_path = Path(f"downloaded/{parse_source}s/{document_id}.html")
+        file_path = Path(f"downloaded/{year}/{parse_source}s/{document_id}.html")
         # Check if the document has already been downloaded
         if not file_path.exists():
             file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +44,7 @@ def download_lex(year: int, view_type: Literal["Text", "HTML", "XML", "ALL", "HI
             
     for celex, document_id in tqdm(celex_and_document_ids_list):
         
-        file_path = Path(f"downloaded/lex/{view_type}/{document_id}_{celex}.html")
+        file_path = Path(f"downloaded/{year}/lex/{view_type}/{document_id}_{celex}.html")
         # Check if the document has already been downloaded
         if not file_path.exists():
             file_path.parent.mkdir(parents=True, exist_ok=True)
