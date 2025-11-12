@@ -5,9 +5,9 @@ import requests
 from pathlib import Path
 from tqdm import tqdm
 
-def download_from_urls(year: int, parse_source: Literal["eurlex_perma_url", "text_url"] = "eurlex_perma_url"):
+def download_from_urls(year: int, parse_source: Literal["eurlex_perma_url", "text_url"] = "eurlex_perma_url", form_filter: list[str]|None=None):
         
-    text_urls_list = extract_urls_from_year(year, parse_source=parse_source)
+    text_urls_list = extract_urls_from_year(year, parse_source=parse_source, form_filter=form_filter)
     for document_id, text_url in tqdm(text_urls_list):
         file_path = Path(f"downloaded/{year}/{parse_source}s/{document_id}.html")
         # Check if the document has already been downloaded
@@ -31,8 +31,9 @@ def download_from_urls(year: int, parse_source: Literal["eurlex_perma_url", "tex
             tqdm.write(f"Failed to save {file_path}: {e}")
             continue
 
-def download_lex(year: int, view_type: Literal["Text", "HTML", "XML", "ALL", "HIS", "PIN", "NIM", "LSU", "SUM", "CASE"] = "HTML"):
-    celex_and_document_ids_list = get_celex_for_year_epdb(year)
+def download_lex(year: int, view_type: Literal["Text", "HTML", "XML", "ALL", "HIS", "PIN", "NIM", "LSU", "SUM", "CASE"] = "HTML",
+                 form_filter: list[str]|None=None):
+    celex_and_document_ids_list = get_celex_for_year_epdb(year, form_filter=form_filter)
     
     # example: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R1007
     base_url = "https://eur-lex.europa.eu/legal-content/EN/TXT/"

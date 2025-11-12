@@ -54,8 +54,8 @@ def get_celex_for_year_zeep(year: int) -> list[dict]:
         celex_and_titles_list.append((celex, title))
     return celex_and_titles_list
 
-def get_celex_for_year_epdb(year: int, parse_source: Literal["eurlex_perma_url", "text_url"] = "eurlex_perma_url") -> list[tuple[str, str]]:
-    urls_list = extract_urls_from_year(year, parse_source=parse_source)
+def get_celex_for_year_epdb(year: int, parse_source: Literal["eurlex_perma_url", "text_url"] = "eurlex_perma_url", form_filter: list[str]=None) -> list[tuple[str, str]]:
+    urls_list = extract_urls_from_year(year, parse_source=parse_source, form_filter=form_filter)
     celex_and_document_ids_list: list[tuple[str, str]] = []
     for document_id, url in urls_list:
         if "CELEX" in url:

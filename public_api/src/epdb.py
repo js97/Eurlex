@@ -72,7 +72,9 @@ def save_response_to_file(response: requests.Response, file_path: str) -> None:
     with open(file_path, "w") as file:
         json.dump(get_response_json(response), file, indent=4)
         
-def make_cached_request_year(year: str) -> tuple[dict|None, requests.Response|None]:
+type CacheResponse = tuple[dict|None, requests.Response|None]
+
+def make_cached_request_year(year: str) -> CacheResponse:
     cache_file_path = Path(f"cache/eurlex_year_{year}.json")
     
     if cache_file_path.exists():
@@ -94,6 +96,16 @@ def make_cached_request_year(year: str) -> tuple[dict|None, requests.Response|No
     except Exception as e:
         print(f"Error parsing json from {cache_file_path}: {e}")
         return None, response
+    
+def filter_json_data(json_data: dict, form_filter: list[str]|None=["regulation"]) -> dict:
+    if form_filter is None:
+        return json_data
+    
+    filtered_json_data = {}
+    for document_id, document_data in json_data.items():
+        if "form" in document_data and document_data["form"].lower() in form_filter:
+            filtered_json_data[document_id] = document_data
+    return filtered_json_data
     
 def get_available_years(output_format: Literal["list", "dict"] = "list", cache: bool = True) -> list[str] | dict[str, str]:
     if cache:
@@ -161,8 +173,10 @@ def get_all_form_types_from_all_years() -> set[str]:
                 
     return set(form_types), counts
 
-def extract_urls_from_year(year: int, parse_source: Literal["eurlex_perma_url", "text_url"] = "eurlex_perma_url") -> list[tuple[str, str]]:
+def extract_urls_from_year(year: int, parse_source: Literal["eurlex_perma_url", "text_url"] = "eurlex_perma_url", form_filter: list[str]=None) -> list[tuple[str, str]]:
     json_data, _ = make_cached_request_year(str(year))
+    if form_filter is not None:
+        json_data = filter_json_data(json_data, form_filter)
     urls_list: list[tuple[str, str]] = []
     for document_id, document_data in json_data.items():
         # if "form" in document_data and "text_url" in document_data:
